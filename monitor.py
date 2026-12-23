@@ -1,4 +1,4 @@
-"""Explainable transaction alert triage; fictional data only."""
+"""Explainable transaction alert triage; controlled and public-data experiments."""
 import argparse
 import csv
 import json
@@ -29,7 +29,7 @@ def parse(row):
     return d, stamp.astimezone(timezone.utc), amount
 
 
-def monitor(rows):
+def monitor(rows, *, high_value_threshold=Decimal("50000")):
     parsed=sorted(map(parse,rows),key=lambda x:(x[1],x[0]["transaction_id"]))
     history=defaultdict(list)
     ids=set()
@@ -42,7 +42,7 @@ def monitor(rows):
         country=row["country"].upper()
         reasons=[]
         score=0
-        if amount>=50000:
+        if amount>=high_value_threshold:
             score+=35; reasons.append("HIGH_VALUE")
         if sum(stamp-t<=timedelta(hours=1) for t,_,_ in prior)>=3:
             score+=30; reasons.append("VELOCITY")
