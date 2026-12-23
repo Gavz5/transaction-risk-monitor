@@ -1,5 +1,9 @@
 # Transaction Risk Monitor
 
+## Technical review (24 December 2026)
+
+Added a four-threshold queue sensitivity analysis versus a high-value-only rule, plus UTC normalization and input validation. **9 local tests passed.** Read the [technical review](docs/technical_review.md) for verified results, failure cases, reproduction steps and limitations.
+
 ## Public-data / public-reference case study (23 December 2026)
 
 The study scores 41 eligible public retail invoices from 500 lines (4 excluded: cancellation, nonpositive total or potentially truncated final invoice). An illustrative £250 high-value threshold is used in GBP; the existing default threshold remains unchanged. It yields 28 review items (3 high, 25 medium), not verified fraud. The group aliases represent source customer groups, not bank accounts; country is residence, not transaction location. The 500-line morning sample cannot support generalisation or meaningful false-positive claims.
@@ -39,4 +43,4 @@ Chronological event processing, consistent ordering, reason codes, no future-dat
 ## Reproducible demonstration result
 Demo result: 9 transactions, 5 analyst-review alerts (1 high, 4 medium), 4 low-priority events.
 
-The three unit tests included in this repository passed locally.
+See the updated test count above.
