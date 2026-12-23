@@ -12,24 +12,36 @@ FIELDS=("transaction_id","account_id","timestamp","amount","country")
 
 
 def parse(row):
-    d={k:str(row.get(k,"")).strip() for k in FIELDS}
+    d={k:("" if row.get(k) is None else str(row[k]).strip()) for k in FIELDS}
     if not d["transaction_id"] or not d["account_id"]:
         raise ValueError("Missing transaction/account ID")
-    stamp=datetime.fromisoformat(d["timestamp"].replace("Z","+00:00"))
-    if stamp.tzinfo is None:
-        raise ValueError("Timezone required")
+    try:
+        stamp=datetime.fromisoformat(d["timestamp"].replace("Z","+00:00"))
+        if stamp.tzinfo is None:
+            raise ValueError("Timezone required")
+        stamp=stamp.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("Invalid timestamp or missing timezone") from exc
+    d["timestamp"]=stamp.isoformat()
     try:
         amount=Decimal(d["amount"])
-        if not amount.is_finite() or amount<=0:
+        if not amount.is_finite() or amount<=0 or amount>Decimal("1000000000"):
             raise ValueError("Invalid amount")
     except InvalidOperation:
         raise ValueError("Invalid amount")
-    if len(d["country"])!=2 or not d["country"].isalpha():
+    if len(d["country"])!=2 or not (d["country"].isascii() and d["country"].isalpha()):
         raise ValueError("Invalid country")
-    return d, stamp.astimezone(timezone.utc), amount
+    d["country"]=d["country"].upper()
+    return d, stamp, amount
 
 
 def monitor(rows, *, high_value_threshold=Decimal("50000")):
+    try:
+        high_value_threshold=Decimal(str(high_value_threshold))
+        if not high_value_threshold.is_finite() or high_value_threshold<=0:
+            raise ValueError("Threshold must be positive and finite")
+    except InvalidOperation as exc:
+        raise ValueError("Invalid threshold") from exc
     parsed=sorted(map(parse,rows),key=lambda x:(x[1],x[0]["transaction_id"]))
     history=defaultdict(list)
     ids=set()
