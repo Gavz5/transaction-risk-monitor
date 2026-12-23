@@ -28,7 +28,15 @@ def run():
     scores = monitor(invoice_rows, high_value_threshold=THRESHOLD)
     priorities = Counter(r["priority"] for r in scores)
     signals = Counter(s for r in scores for s in r["reason_codes"].split("|") if s)
-    return dict(source_lines=len(lines), source_invoices=len(groups), scored_invoices=len(scores),
+    sensitivity=[]
+    for threshold in map(Decimal, ("100","250","500","1000")):
+        variant=monitor(invoice_rows,high_value_threshold=threshold)
+        review={r["transaction_id"] for r in variant if r["priority"]!="low"}
+        simple={r["transaction_id"] for r in variant if "HIGH_VALUE" in r["reason_codes"].split("|")}
+        sensitivity.append(dict(threshold_gbp=str(threshold),review_count=len(review),
+            high_value_only_count=len(simple),additional_rule_review_count=len(review-simple),
+            high_priority=sum(r["priority"]=="high" for r in variant)))
+    return dict(threshold_sensitivity=sensitivity, source_lines=len(lines), source_invoices=len(groups), scored_invoices=len(scores),
                 excluded_invoices=len(groups)-len(scores), threshold_gbp=str(THRESHOLD),
                 priority_counts=dict(priorities), review_queue_count=priorities["high"]+priorities["medium"],
                 signal_counts=dict(signals), source_sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
