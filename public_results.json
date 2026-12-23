@@ -1,0 +1,20 @@
+{
+  "source_lines": 500,
+  "source_invoices": 45,
+  "scored_invoices": 41,
+  "excluded_invoices": 4,
+  "threshold_gbp": "250",
+  "priority_counts": {
+    "low": 13,
+    "medium": 25,
+    "high": 3
+  },
+  "review_queue_count": 28,
+  "signal_counts": {
+    "HIGH_VALUE": 26,
+    "VELOCITY": 3,
+    "AMOUNT_DEVIATION": 2
+  },
+  "source_sha256": "41ce25317a0dc85970ebc94c029ab4434a92e7dd6c77494afdf0b604b332918d",
+  "scope": "Real retail invoice totals; illustrative GBP threshold and review rules, country is customer country, not transaction location; no fraud labels."
+}
