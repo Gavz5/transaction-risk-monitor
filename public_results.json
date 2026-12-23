@@ -1,4 +1,34 @@
 {
+  "threshold_sensitivity": [
+    {
+      "threshold_gbp": "100",
+      "review_count": 33,
+      "high_value_only_count": 31,
+      "additional_rule_review_count": 2,
+      "high_priority": 3
+    },
+    {
+      "threshold_gbp": "250",
+      "review_count": 28,
+      "high_value_only_count": 26,
+      "additional_rule_review_count": 2,
+      "high_priority": 3
+    },
+    {
+      "threshold_gbp": "500",
+      "review_count": 10,
+      "high_value_only_count": 7,
+      "additional_rule_review_count": 3,
+      "high_priority": 0
+    },
+    {
+      "threshold_gbp": "1000",
+      "review_count": 6,
+      "high_value_only_count": 3,
+      "additional_rule_review_count": 3,
+      "high_priority": 0
+    }
+  ],
   "source_lines": 500,
   "source_invoices": 45,
   "scored_invoices": 41,
